@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双系统计息对账归因台</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header>
+  <h1>资金系统 × 核心账务系统 · 计息对账归因台</h1>
+  <nav>
+    <button class="tab active" data-tab="dashboard">总览与差异来源</button>
+    <button class="tab" data-tab="products">按产品汇总与统一口径</button>
+    <button class="tab" data-tab="instruments">逐笔对账</button>
+    <button class="tab" data-tab="detail">单笔计息日历</button>
+  </nav>
+</header>
+<main>
+  <section id="dashboard" class="view active">
+    <div id="kpiRow" class="kpi-row"></div>
+    <div class="card">
+      <h2>差异来源分布（笔数）</h2>
+      <div id="causeBars" class="bars"></div>
+    </div>
+    <div class="card">
+      <h2>差异来源归因金额（元，绝对值 / 净额）</h2>
+      <table id="causeTable"><thead><tr>
+        <th>差异来源</th><th>涉及笔数</th><th>期间命中</th><th>归因金额(绝对)</th><th>净额(B-A)</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h2>与「两边都按实际天数/365」简单做法的对比</h2>
+      <div id="counterfactual"></div>
+    </div>
+    <div class="card">
+      <h2>归因真实性校验</h2>
+      <div id="groundTruth"></div>
+    </div>
+  </section>
+
+  <section id="products" class="view">
+    <div class="card">
+      <h2>按产品汇总</h2>
+      <table id="productTable"><thead><tr>
+        <th>产品</th><th>名称</th><th>笔数</th><th>差异笔数</th><th>绝对差额(元)</th>
+        <th>真实差异来源</th><th>A 口径</th><th>B 口径</th><th>建议统一口径</th><th>校验</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section id="instruments" class="view">
+    <div class="card">
+      <h2>逐笔列表 <small>（最多返回 500 笔）</small></h2>
+      <div class="filters">
+        <select id="productFilter"><option value="">全部产品</option></select>
+        <label><input type="checkbox" id="diffOnly"> 仅看有差异</label>
+        <button id="reloadInstr">刷新</button>
+      </div>
+      <table id="instrTable"><thead><tr>
+        <th>借据/债券 ID</th><th>产品</th><th>类型</th><th>起息日</th><th>到期日</th>
+        <th>频率(月)</th><th>本金(元)</th><th>利率</th><th>A 利息合计</th><th>B 利息合计</th>
+        <th>差额(B-A)</th><th>差异来源</th><th></th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section id="detail" class="view">
+    <div class="card">
+      <h2>单笔计息日历与逐期对比</h2>
+      <div class="filters">
+        <input id="instrIdInput" placeholder="输入借据/债券 ID，如 INS-000001" size="28">
+        <button id="loadDetail">加载</button>
+        <span id="detailStatus"></span>
+      </div>
+      <div id="detailMeta"></div>
+    </div>
+    <div class="card">
+      <h3>逐期对比（A=资金系统，B=核心账务）</h3>
+      <table id="periodTable"><thead><tr>
+        <th>期</th><th>A 计息区间</th><th>B 计息区间</th><th>A 付息日</th><th>B 付息日</th>
+        <th>A 天数</th><th>B 天数</th><th>A 利息(元)</th><th>B 利息(元)</th><th>差额(元)</th>
+        <th>分期归因(元)</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h3>第一期按日计息日历（颜色=非工作日，A/B 列为当日权重）</h3>
+      <div id="calendarLegend" class="legend">
+        <span class="lg lg-both">两边边界</span>
+        <span class="lg lg-a">仅 A 边界</span>
+        <span class="lg lg-b">仅 B 边界</span>
+        <span class="lg lg-hol">节假日</span>
+        <span class="lg lg-wknd">周末</span>
+      </div>
+      <div id="calendarGrid" class="cal-grid"></div>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
